@@ -6,16 +6,14 @@ import org.springframework.stereotype.Component;
 @Component
 public class LivroMapper {
 
-    public Livro toEntity(LivroRequestDTO dto) {
-        Livro livro = new Livro(
-                dto.titulo(),
-                dto.autor(),
-                dto.isbn(),
-                dto.anoPublicacao(),
-                dto.quantidadeTotal()
-        );
-        livro.setQuantidadeDisponivel(dto.quantidadeTotal());
-        return livro;
+    public Livro toDomain(LivroRequestDTO dto) {
+        return Livro.builder()
+                .titulo(dto.titulo())
+                .autor(dto.autor())
+                .isbn(dto.isbn())
+                .anoPublicacao(dto.anoPublicacao())
+                .quantidadeTotal(dto.quantidadeTotal())
+                .build();
     }
 
     public LivroResponseDTO toResponse(Livro livro) {
@@ -27,6 +25,13 @@ public class LivroMapper {
                 livro.getAnoPublicacao(),
                 livro.getQuantidadeTotal(),
                 livro.getQuantidadeDisponivel()
+        );
+    }
+
+    public LivroResumoDTO toResumo(Livro livro){
+        return new LivroResumoDTO(
+                livro.getId(),
+                livro.getTitulo()
         );
     }
 }

@@ -1,12 +1,7 @@
 package edu.ifes.sistema_bibliotecario.domain;
 
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.AccessLevel;
-import lombok.NonNull;
+import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -15,16 +10,12 @@ import java.time.LocalDate;
 @Setter
 @Builder
 @AllArgsConstructor
+@NoArgsConstructor
 public class Emprestimo {
-    @Setter(AccessLevel.NONE)
     private Long id;
 
-    @NonNull
-    @Setter(AccessLevel.NONE)
     private Long livroId;
 
-    @NonNull
-    @Setter(AccessLevel.NONE)
     private Long leitorId;
 
     private LocalDate dataEmprestimo;
@@ -35,9 +26,13 @@ public class Emprestimo {
 
     private BigDecimal multa;
 
-    public static EmprestimoBuilder builder(@NonNull Long livroId, @NonNull Long leitorId) {
-        return new EmprestimoBuilder()
-                .livroId(livroId)
-                .leitorId(leitorId);
+    public boolean isAtivo() {
+        return this.dataDevolucao == null;
+    }
+
+    public boolean isAtrasado(LocalDate dataReferencia) {
+        return this.isAtivo()
+                && this.dataPrevistaDevolucao != null
+                && dataReferencia.isAfter(this.dataPrevistaDevolucao);
     }
 }
