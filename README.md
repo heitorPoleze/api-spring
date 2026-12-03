@@ -8,14 +8,7 @@ API Desenvolvida para uma biblioteca poder controlar os Livros, Leitores e Empr�
 
 ## Como iniciar a aplicação
 
-### Pré-requisitos
-
-- **JDK 21** instalado, com `JAVA_HOME` configurado.
-- Não é preciso instalar o Maven: o projeto usa o Maven Wrapper (`mvnw`).
-
 ### Pelo terminal
-
-Na raiz do projeto:
 
 ```bash
 # Linux / macOS / Git Bash
@@ -48,7 +41,7 @@ API_BASE_PATH=/api
 
 ### Carga inicial de dados
 
-Ao iniciar, a classe `CargaInicialDados` popula a aplicação com dados de exemplo. O console mostra:
+Ao iniciar, a classe `CargaInicialclaDados` popula a aplicação com dados de exemplo. O console mostra:
 
 ```
 Carga inicial concluída: 5 leitores, 6 livros, 9 empréstimos (3 devolvidos, 3 ativos, 3 atrasados).
@@ -173,15 +166,6 @@ Os erros seguem o formato `ProblemDetail`:
 | 404 Not Found | Livro, leitor ou empréstimo não encontrado |
 | 409 Conflict | Regra de negócio violada (ISBN/e-mail duplicado, limite de empréstimos, leitor com atraso, livro indisponível, remoção com empréstimo ativo etc.) |
 
-## Como testar
-
-O projeto inclui uma coleção pronta em `postman/postmanCollection.json`, com todas as rotas e filtros.
-
-1. Inicie a aplicação.
-2. No Postman, clique em **Import** e selecione `postman/postmanCollection.json`.
-3. A coleção **biblioteca-spring-api** aparece com as pastas `leitores`, `livros` e `emprestimos`.
-4. A variável `{{url}}` da coleção já aponta para `http://localhost:8080/api`. Se mudar a porta ou o caminho base, ajuste-a em *Variables*.
-5. Execute as requisições.
 
 ## Estrutura do projeto
 
