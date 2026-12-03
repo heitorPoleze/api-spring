@@ -1,6 +1,7 @@
 package edu.ifes.sistema_bibliotecario.domain;
 
 
+import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -11,20 +12,38 @@ import java.time.LocalDate;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
+@Entity
+@Table(name = "emprestimos")
 public class Emprestimo {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Long livroId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "livro_id_FK", nullable = false)
+    private Livro livro;
 
-    private Long leitorId;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "leitor_id_FK", nullable = false)
+    private Leitor leitor;
+
+    @Column(name="data_emprestimo")
     private LocalDate dataEmprestimo;
 
-    private LocalDate dataPrevistaDevolucao;
-
+    @Column(name="data_devolucao")
     private LocalDate dataDevolucao;
 
+    @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal multa;
+
+    @Transient
+    private LocalDate dataPrevistaDevolucao;
+
+
+    public STATUS statusEmprestimo() {
+        return this.isAtivo() ? STATUS.ATIVO : STATUS.DEVOLVIDO;
+    }
 
     public boolean isAtivo() {
         return this.dataDevolucao == null;
