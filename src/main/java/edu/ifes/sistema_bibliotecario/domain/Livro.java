@@ -25,7 +25,7 @@ public class Livro {
     @Column(nullable = false, unique = false, length = 100)
     private String titulo;
 
-    @Column(nullable = false, length = 13, columnDefinition = "CHAR(13)")
+    @Column(nullable = false, length = 13, columnDefinition = "CHAR(13)", unique = true)
     private String isbn;
 
     @Column(nullable = false)

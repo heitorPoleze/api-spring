@@ -40,7 +40,6 @@ public class Emprestimo {
     @Transient
     private LocalDate dataPrevistaDevolucao;
 
-
     public STATUS statusEmprestimo() {
         return this.isAtivo() ? STATUS.ATIVO : STATUS.DEVOLVIDO;
     }
