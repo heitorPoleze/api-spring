@@ -5,7 +5,8 @@ public record LeitorResponseDTO(
         long id,
         String nome,
         String email,
-        TipoPessoa tipoPessoa
+        TipoPessoa tipoPessoa,
+        EnderecoDTO endereco
 ) {
 }
 

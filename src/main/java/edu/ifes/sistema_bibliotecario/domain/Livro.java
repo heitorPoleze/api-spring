@@ -1,32 +1,59 @@
 package edu.ifes.sistema_bibliotecario.domain;
 
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NonNull;
-import lombok.Setter;
-import lombok.RequiredArgsConstructor;
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @Setter
-@RequiredArgsConstructor
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Entity
+@Table (name = "livros")
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Livro {
-    @Setter(AccessLevel.NONE)
-    private long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
+    private Long id;
 
-    @NonNull
+    @Column(nullable = false, unique = false, length = 100)
     private String titulo;
 
-    @NonNull
-    private String autor;
-
-    @NonNull
+    @Column(nullable = false, length = 13, columnDefinition = "CHAR(13)", unique = true)
     private String isbn;
 
-    @NonNull
+    @Column(nullable = false)
     private Integer anoPublicacao;
 
-    @NonNull
+    @Column(nullable = false)
     private Integer quantidadeTotal;
 
+    @Column(nullable = false)
     private Integer quantidadeDisponivel;
+
+    @Version
+    private Long version;
+
+    @CreationTimestamp
+    @Column(name = "criado_em", updatable = false)
+    private LocalDateTime criadoEm;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "categoria_id_FK", nullable = false)
+    private Categoria categoria;
+
+    @Builder.Default
+    @ToString.Exclude
+    @OneToMany(mappedBy = "livro", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<AutorLivro> autores = new ArrayList<>();
+
+    public boolean isDisponivel() {
+        return this.quantidadeDisponivel != null && this.quantidadeDisponivel > 0;
+    }
 }

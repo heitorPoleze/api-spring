@@ -1,0 +1,1165 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "name": "biblioteca-spring-api",
+    "description": "Collection da API do Sistema Bibliotecário (Spring Boot). Listagens são paginadas (page, size, sort; máximo de 50 itens por página).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "categorias",
+      "item": [
+        {
+          "name": "Criar Categoria",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/categorias",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "categorias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Romance\",\n  \"descricao\": \"Obras de ficção em prosa\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Categorias",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/categorias",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "categorias"
+              ]
+            },
+            "description": "Paginado. Ordenação padrão: nome."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Categorias (paginado)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/categorias?page=0&size=10&sort=nome,desc",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "categorias"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0",
+                  "description": "Opcional. Número da página (começa em 0)"
+                },
+                {
+                  "key": "size",
+                  "value": "10",
+                  "description": "Opcional. Itens por página (padrão 20, máximo 50)"
+                },
+                {
+                  "key": "sort",
+                  "value": "nome,desc",
+                  "description": "Opcional. campo,direção (asc|desc)"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remover Categoria",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/categorias/1",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "categorias",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "autores",
+      "item": [
+        {
+          "name": "Criar Autor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/autores",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "autores"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Machado de Assis\",\n  \"nacionalidade\": \"Brasileira\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "filtros",
+          "item": [
+            {
+              "name": "Sem filtros",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/autores",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "autores"
+                  ]
+                },
+                "description": "Nenhum parâmetro: retorna todos os autores (paginado, ordenado por nome)."
+              },
+              "response": []
+            },
+            {
+              "name": "nome=machado",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/autores?nome=machado",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "autores"
+                  ],
+                  "query": [
+                    {
+                      "key": "nome",
+                      "value": "machado",
+                      "description": "Opcional. Trecho do nome do autor, sem diferenciar maiúsculas"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "nome=machado & paginado",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/autores?nome=machado&page=0&size=10&sort=nome,asc",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "autores"
+                  ],
+                  "query": [
+                    {
+                      "key": "nome",
+                      "value": "machado",
+                      "description": "Opcional. Trecho do nome do autor, sem diferenciar maiúsculas"
+                    },
+                    {
+                      "key": "page",
+                      "value": "0",
+                      "description": "Opcional. Número da página (começa em 0)"
+                    },
+                    {
+                      "key": "size",
+                      "value": "10",
+                      "description": "Opcional. Itens por página (padrão 20, máximo 50)"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "nome,asc",
+                      "description": "Opcional. campo,direção (asc|desc)"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ],
+          "description": "GET /autores?nome= — parâmetro opcional; aceita page, size e sort."
+        }
+      ]
+    },
+    {
+      "name": "leitores",
+      "item": [
+        {
+          "name": "Criar Leitor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/leitores",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "leitores"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ana Silva\",\n  \"email\": \"ana.silva@ifes.edu.br\",\n  \"tipoPessoa\": \"ALUNO\",\n  \"endereco\": {\n    \"logradouro\": \"Av. Vitória, 1729\",\n    \"cidade\": \"Vitória\",\n    \"uf\": \"ES\",\n    \"cep\": \"29040780\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "filtros",
+          "item": [
+            {
+              "name": "Sem filtros",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/leitores",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "leitores"
+                  ]
+                },
+                "description": "Nenhum parâmetro: retorna todos os leitores (paginado, ordenado por nome)."
+              },
+              "response": []
+            },
+            {
+              "name": "tipo=ALUNO",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/leitores?tipo=ALUNO",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "leitores"
+                  ],
+                  "query": [
+                    {
+                      "key": "tipo",
+                      "value": "ALUNO",
+                      "description": "Opcional. TipoPessoa: ALUNO ou PROFESSOR"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "tipo=PROFESSOR",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/leitores?tipo=PROFESSOR",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "leitores"
+                  ],
+                  "query": [
+                    {
+                      "key": "tipo",
+                      "value": "PROFESSOR",
+                      "description": "Opcional. TipoPessoa: ALUNO ou PROFESSOR"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "nome=ana",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/leitores?nome=ana",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "leitores"
+                  ],
+                  "query": [
+                    {
+                      "key": "nome",
+                      "value": "ana",
+                      "description": "Opcional. Trecho do nome do leitor, sem diferenciar maiúsculas"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "tipo=ALUNO & nome=ana & paginado",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/leitores?tipo=ALUNO&nome=ana&page=0&size=10&sort=nome,desc",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "leitores"
+                  ],
+                  "query": [
+                    {
+                      "key": "tipo",
+                      "value": "ALUNO",
+                      "description": "Opcional. TipoPessoa: ALUNO ou PROFESSOR"
+                    },
+                    {
+                      "key": "nome",
+                      "value": "ana",
+                      "description": "Opcional. Trecho do nome do leitor, sem diferenciar maiúsculas"
+                    },
+                    {
+                      "key": "page",
+                      "value": "0",
+                      "description": "Opcional. Número da página (começa em 0)"
+                    },
+                    {
+                      "key": "size",
+                      "value": "10",
+                      "description": "Opcional. Itens por página (padrão 20, máximo 50)"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "nome,desc",
+                      "description": "Opcional. campo,direção (asc|desc)"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ],
+          "description": "GET /leitores?tipo=&nome= — parâmetros opcionais e combináveis; aceita page, size e sort."
+        },
+        {
+          "name": "Buscar Leitor por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/leitores/1",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "leitores",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar Leitor",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/leitores/1",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "leitores",
+                "1"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ana Clara Silva\",\n  \"email\": \"ana.silva@ifes.edu.br\",\n  \"tipoPessoa\": \"PROFESSOR\",\n  \"endereco\": {\n    \"logradouro\": \"Rua Barão de Mauá, 30\",\n    \"cidade\": \"Vitória\",\n    \"uf\": \"ES\",\n    \"cep\": \"29010440\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remover Leitor",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/leitores/1",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "leitores",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "livros",
+      "item": [
+        {
+          "name": "Criar Livro",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/livros",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "livros"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Dom Casmurro\",\n  \"isbn\": \"9788535914849\",\n  \"anoPublicacao\": 1899,\n  \"quantidadeTotal\": 5,\n  \"categoriaId\": 1,\n  \"autoresIds\": [\n    1\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Requer categoria 1 e autor 1 cadastrados."
+          },
+          "response": []
+        },
+        {
+          "name": "filtros",
+          "item": [
+            {
+              "name": "Sem filtros",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/livros",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "livros"
+                  ]
+                },
+                "description": "Nenhum parâmetro: retorna todos os livros, inclusive indisponíveis (paginado, ordenado por título)."
+              },
+              "response": []
+            },
+            {
+              "name": "autor=machado",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/livros?autor=machado",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "livros"
+                  ],
+                  "query": [
+                    {
+                      "key": "autor",
+                      "value": "machado",
+                      "description": "Opcional. Trecho do nome do autor, sem diferenciar maiúsculas"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "titulo=dom",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/livros?titulo=dom",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "livros"
+                  ],
+                  "query": [
+                    {
+                      "key": "titulo",
+                      "value": "dom",
+                      "description": "Opcional. Trecho do título, sem diferenciar maiúsculas"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "categoriaId=1",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/livros?categoriaId=1",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "livros"
+                  ],
+                  "query": [
+                    {
+                      "key": "categoriaId",
+                      "value": "1",
+                      "description": "Opcional. ID da categoria"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "disponivel=true",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/livros?disponivel=true",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "livros"
+                  ],
+                  "query": [
+                    {
+                      "key": "disponivel",
+                      "value": "true",
+                      "description": "Opcional. true = com exemplares disponíveis; false = sem exemplares disponíveis"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "disponivel=false",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/livros?disponivel=false",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "livros"
+                  ],
+                  "query": [
+                    {
+                      "key": "disponivel",
+                      "value": "false",
+                      "description": "Opcional. true = com exemplares disponíveis; false = sem exemplares disponíveis"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "autor=machado & disponivel=true",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/livros?autor=machado&disponivel=true",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "livros"
+                  ],
+                  "query": [
+                    {
+                      "key": "autor",
+                      "value": "machado",
+                      "description": "Opcional. Trecho do nome do autor, sem diferenciar maiúsculas"
+                    },
+                    {
+                      "key": "disponivel",
+                      "value": "true",
+                      "description": "Opcional. true = com exemplares disponíveis; false = sem exemplares disponíveis"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "todos os filtros & paginado",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/livros?autor=machado&titulo=dom&categoriaId=1&disponivel=true&page=0&size=10&sort=anoPublicacao,desc",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "livros"
+                  ],
+                  "query": [
+                    {
+                      "key": "autor",
+                      "value": "machado",
+                      "description": "Opcional. Trecho do nome do autor, sem diferenciar maiúsculas"
+                    },
+                    {
+                      "key": "titulo",
+                      "value": "dom",
+                      "description": "Opcional. Trecho do título, sem diferenciar maiúsculas"
+                    },
+                    {
+                      "key": "categoriaId",
+                      "value": "1",
+                      "description": "Opcional. ID da categoria"
+                    },
+                    {
+                      "key": "disponivel",
+                      "value": "true",
+                      "description": "Opcional. true = com exemplares disponíveis; false = sem exemplares disponíveis"
+                    },
+                    {
+                      "key": "page",
+                      "value": "0",
+                      "description": "Opcional. Número da página (começa em 0)"
+                    },
+                    {
+                      "key": "size",
+                      "value": "10",
+                      "description": "Opcional. Itens por página (padrão 20, máximo 50)"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "anoPublicacao,desc",
+                      "description": "Opcional. campo,direção (asc|desc)"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ],
+          "description": "GET /livros?autor=&titulo=&categoriaId=&disponivel= — parâmetros opcionais e combináveis; aceita page, size e sort."
+        },
+        {
+          "name": "Buscar Livro por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/livros/1",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "livros",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar Livro",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/livros/1",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "livros",
+                "1"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Dom Casmurro (Edição Revisada)\",\n  \"isbn\": \"9788535914849\",\n  \"anoPublicacao\": 1899,\n  \"quantidadeTotal\": 10,\n  \"categoriaId\": 1,\n  \"autoresIds\": [\n    1\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remover Livro",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/livros/1",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "livros",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "emprestimos",
+      "item": [
+        {
+          "name": "Criar Empréstimo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/emprestimos",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "emprestimos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"livroId\": 1,\n  \"leitorId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Requer leitor 1 e livro 1 cadastrados. A data do empréstimo e a data prevista de devolução são calculadas pela API."
+          },
+          "response": []
+        },
+        {
+          "name": "filtros",
+          "item": [
+            {
+              "name": "Sem filtros",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/emprestimos",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "emprestimos"
+                  ]
+                },
+                "description": "Nenhum parâmetro: retorna todos os empréstimos (paginado, mais recentes primeiro)."
+              },
+              "response": []
+            },
+            {
+              "name": "leitorId=1",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/emprestimos?leitorId=1",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "emprestimos"
+                  ],
+                  "query": [
+                    {
+                      "key": "leitorId",
+                      "value": "1",
+                      "description": "Opcional. ID do leitor"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "status=ATIVO",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/emprestimos?status=ATIVO",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "emprestimos"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "ATIVO",
+                      "description": "Opcional. ATIVO = não devolvidos; DEVOLVIDO = já devolvidos"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "status=DEVOLVIDO",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/emprestimos?status=DEVOLVIDO",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "emprestimos"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "DEVOLVIDO",
+                      "description": "Opcional. ATIVO = não devolvidos; DEVOLVIDO = já devolvidos"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "leitorId=1 & status=ATIVO & paginado",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{url}}/emprestimos?leitorId=1&status=ATIVO&page=0&size=10&sort=dataEmprestimo,asc",
+                  "host": [
+                    "{{url}}"
+                  ],
+                  "path": [
+                    "emprestimos"
+                  ],
+                  "query": [
+                    {
+                      "key": "leitorId",
+                      "value": "1",
+                      "description": "Opcional. ID do leitor"
+                    },
+                    {
+                      "key": "status",
+                      "value": "ATIVO",
+                      "description": "Opcional. ATIVO = não devolvidos; DEVOLVIDO = já devolvidos"
+                    },
+                    {
+                      "key": "page",
+                      "value": "0",
+                      "description": "Opcional. Número da página (começa em 0)"
+                    },
+                    {
+                      "key": "size",
+                      "value": "10",
+                      "description": "Opcional. Itens por página (padrão 20, máximo 50)"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "dataEmprestimo,asc",
+                      "description": "Opcional. campo,direção (asc|desc)"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ],
+          "description": "GET /emprestimos?leitorId=&status= — parâmetros opcionais e combináveis; aceita page, size e sort."
+        },
+        {
+          "name": "Buscar Empréstimo por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/emprestimos/1",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "emprestimos",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Devolver Empréstimo",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/emprestimos/1/devolucao",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "emprestimos",
+                "1",
+                "devolucao"
+              ]
+            },
+            "description": "Registra a devolução com a data de hoje. Se estiver atrasado, calcula a multa."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Atrasados",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/emprestimos/atrasados",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "emprestimos",
+                "atrasados"
+              ]
+            },
+            "description": "Empréstimos ativos cuja data prevista de devolução já passou (paginado, ordenado por data prevista)."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Atrasados (paginado)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/emprestimos/atrasados?page=0&size=5",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "emprestimos",
+                "atrasados"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0",
+                  "description": "Opcional. Número da página (começa em 0)"
+                },
+                {
+                  "key": "size",
+                  "value": "5",
+                  "description": "Opcional. Itens por página (padrão 20, máximo 50)"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "relatorios",
+      "item": [
+        {
+          "name": "Livros mais emprestados",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/relatorios/livros-mais-emprestados",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "relatorios",
+                "livros-mais-emprestados"
+              ]
+            },
+            "description": "Ranking paginado; padrão de 5 itens por página."
+          },
+          "response": []
+        },
+        {
+          "name": "Livros mais emprestados (limite=10)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/relatorios/livros-mais-emprestados?limite=10",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "relatorios",
+                "livros-mais-emprestados"
+              ],
+              "query": [
+                {
+                  "key": "limite",
+                  "value": "10",
+                  "description": "Opcional. Entre 1 e 50; substitui o size da página"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Livros mais emprestados (paginado)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/relatorios/livros-mais-emprestados?page=1&size=5",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "relatorios",
+                "livros-mais-emprestados"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Opcional. Número da página (começa em 0)"
+                },
+                {
+                  "key": "size",
+                  "value": "5",
+                  "description": "Opcional. Itens por página (padrão 20, máximo 50)"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "url",
+      "value": "http://localhost:8080/api",
+      "type": "string"
+    }
+  ]
+}
