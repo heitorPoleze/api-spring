@@ -10,9 +10,11 @@ import lombok.*;
 @AllArgsConstructor
 @Entity
 @Table(name = "categorias")
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Categoria {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Long id;
 
     @Column(length = 60, nullable = false, unique = true)

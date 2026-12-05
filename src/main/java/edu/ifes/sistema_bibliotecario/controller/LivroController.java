@@ -8,12 +8,14 @@ import edu.ifes.sistema_bibliotecario.dto.livro.LivroResponseDTO;
 import edu.ifes.sistema_bibliotecario.service.LivroService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
-import java.util.List;
 
 @RestController
 @RequestMapping("/livros")
@@ -37,11 +39,12 @@ public class LivroController {
     }
 
     @GetMapping
-    public ResponseEntity<List<LivroResponseDTO>> findByFiltros(LivroFiltrosDTO filtros) {
-        List<LivroResponseDTO> livros = this.livroService.findByFiltros(filtros).stream()
-                .map(this.livroMapper::toResponse)
-                .toList();
-        return ResponseEntity.ok(livros);
+    public PagedModel<LivroResponseDTO> findByFiltros(
+            LivroFiltrosDTO filtros,
+            @PageableDefault(sort = "titulo") Pageable pageable
+    ) {
+        return new PagedModel<>(this.livroService.findByFiltros(filtros, pageable)
+                .map(this.livroMapper::toResponse));
     }
 
     @GetMapping("/{id}")

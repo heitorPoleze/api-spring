@@ -1,19 +1,20 @@
 package edu.ifes.sistema_bibliotecario.dto.emprestimo;
 
 import edu.ifes.sistema_bibliotecario.domain.Emprestimo;
-import edu.ifes.sistema_bibliotecario.domain.especificacao.Especificacao;
+import edu.ifes.sistema_bibliotecario.domain.STATUS;
+import edu.ifes.sistema_bibliotecario.domain.especificacao.EmprestimoEspecificacoes;
+import org.springframework.data.jpa.domain.Specification;
 
-import static edu.ifes.sistema_bibliotecario.domain.especificacao.EmprestimoEspecificacoes.ativo;
 import static edu.ifes.sistema_bibliotecario.domain.especificacao.EmprestimoEspecificacoes.doLeitor;
 
 public record EmprestimoFiltrosDTO(
         Long leitorId,
-        Boolean ativos
+        STATUS status
 ) {
-    public Especificacao<Emprestimo> toEspecificacao() {
-        Especificacao<Emprestimo> spec = Especificacao.todos();
-        if (leitorId != null) spec = spec.and(doLeitor(leitorId));
-        if (ativos != null) spec = spec.and(ativo(ativos));
-        return spec;
+    public Specification<Emprestimo> toSpecification() {
+        return Specification.allOf(
+                doLeitor(leitorId),
+                EmprestimoEspecificacoes.status(status)
+        );
     }
 }

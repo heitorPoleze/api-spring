@@ -1,5 +1,6 @@
 package edu.ifes.sistema_bibliotecario.dto.leitor;
 
+import edu.ifes.sistema_bibliotecario.domain.Endereco;
 import edu.ifes.sistema_bibliotecario.domain.Leitor;
 import org.springframework.stereotype.Component;
 
@@ -10,7 +11,17 @@ public class LeitorMapper {
                 .nome(dto.nome())
                 .email(dto.email())
                 .tipoPessoa(dto.tipoPessoa())
+                .endereco(this.toEndereco(dto.endereco()))
                 .build();
+    }
+
+    public Endereco toEndereco(EnderecoDTO dto) {
+        return new Endereco(dto.logradouro(), dto.cidade(), dto.uf(), dto.cep());
+    }
+
+    public EnderecoDTO toEnderecoDTO(Endereco endereco) {
+        if (endereco == null) return null;
+        return new EnderecoDTO(endereco.getLogradouro(), endereco.getCidade(), endereco.getUF(), endereco.getCEP());
     }
 
     public LeitorResponseDTO toResponse(Leitor leitor) {
@@ -18,7 +29,8 @@ public class LeitorMapper {
                 leitor.getId(),
                 leitor.getNome(),
                 leitor.getEmail(),
-                leitor.getTipoPessoa()
+                leitor.getTipoPessoa(),
+                this.toEnderecoDTO(leitor.getEndereco())
         );
     }
 

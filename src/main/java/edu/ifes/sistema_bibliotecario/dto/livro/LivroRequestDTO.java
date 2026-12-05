@@ -2,19 +2,16 @@ package edu.ifes.sistema_bibliotecario.dto.livro;
 
 import jakarta.validation.constraints.*;
 
-import static edu.ifes.sistema_bibliotecario.dto.ValidationConstants.TITULO_MAX;
-import static edu.ifes.sistema_bibliotecario.dto.ValidationConstants.NOME_MAX;
+import java.util.Set;
+
 import static edu.ifes.sistema_bibliotecario.dto.ValidationConstants.ANO_PUBLICACAO_MIN;
 import static edu.ifes.sistema_bibliotecario.dto.ValidationConstants.ISBN_LENGTH;
+import static edu.ifes.sistema_bibliotecario.dto.ValidationConstants.TITULO_MAX;
 
 public record LivroRequestDTO(
         @NotBlank(message = "O título é obrigatório")
         @Size(max = TITULO_MAX, message = "O título deve ter no máximo " + TITULO_MAX + " caracteres")
         String titulo,
-
-        @NotBlank(message = "O autor é obrigatório")
-        @Size(max = NOME_MAX, message = "O autor deve ter no máximo " + NOME_MAX + " caracteres")
-        String autor,
 
         @NotBlank(message = "O ISBN é obrigatório")
         @Pattern(regexp = "\\d{" + ISBN_LENGTH + "}", message = "O ISBN deve conter exatamente " + ISBN_LENGTH + " dígitos")
@@ -26,6 +23,12 @@ public record LivroRequestDTO(
 
         @NotNull(message = "A quantidade total é obrigatória")
         @Positive(message = "A quantidade total deve ser maior que zero")
-        Integer quantidadeTotal
+        Integer quantidadeTotal,
+
+        @NotNull(message = "A categoria é obrigatória")
+        Long categoriaId,
+
+        @NotEmpty(message = "O livro deve ter pelo menos um autor")
+        Set<@NotNull(message = "O id do autor não pode ser nulo") Long> autoresIds
 ) {
 }

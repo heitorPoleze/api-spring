@@ -1,14 +1,12 @@
 package edu.ifes.sistema_bibliotecario.domain;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @Setter
@@ -17,9 +15,11 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Entity
 @Table (name = "livros")
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Livro {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Long id;
 
     @Column(nullable = false, unique = false, length = 100)
@@ -47,6 +47,11 @@ public class Livro {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "categoria_id_FK", nullable = false)
     private Categoria categoria;
+
+    @Builder.Default
+    @ToString.Exclude
+    @OneToMany(mappedBy = "livro", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<AutorLivro> autores = new ArrayList<>();
 
     public boolean isDisponivel() {
         return this.quantidadeDisponivel != null && this.quantidadeDisponivel > 0;

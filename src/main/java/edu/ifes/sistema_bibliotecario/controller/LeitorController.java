@@ -5,15 +5,17 @@ import edu.ifes.sistema_bibliotecario.dto.leitor.LeitorFiltrosDTO;
 import edu.ifes.sistema_bibliotecario.dto.leitor.LeitorMapper;
 import edu.ifes.sistema_bibliotecario.dto.leitor.LeitorRequestDTO;
 import edu.ifes.sistema_bibliotecario.dto.leitor.LeitorResponseDTO;
-import edu.ifes.sistema_bibliotecario.service.leitor.LeitorService;
+import edu.ifes.sistema_bibliotecario.service.LeitorService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
-import java.util.List;
 
 @RestController
 @RequestMapping("/leitores")
@@ -37,11 +39,12 @@ public class LeitorController {
     }
 
     @GetMapping
-    public ResponseEntity<List<LeitorResponseDTO>> findByFiltros(LeitorFiltrosDTO filtros) {
-        List<LeitorResponseDTO> leitores = this.leitorService.findByFiltros(filtros).stream()
-                .map(this.leitorMapper::toResponse)
-                .toList();
-        return ResponseEntity.ok(leitores);
+    public PagedModel<LeitorResponseDTO> findByFiltros(
+            LeitorFiltrosDTO filtros,
+            @PageableDefault(sort = "nome") Pageable pageable
+    ) {
+        return new PagedModel<>(this.leitorService.findByFiltros(filtros, pageable)
+                .map(this.leitorMapper::toResponse));
     }
 
     @GetMapping("/{id}")

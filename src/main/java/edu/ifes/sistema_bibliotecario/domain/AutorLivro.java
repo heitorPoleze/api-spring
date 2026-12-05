@@ -13,9 +13,11 @@ import lombok.*;
         name = "autores_livros",
         uniqueConstraints = @UniqueConstraint(columnNames = {"autor_id_FK", "livro_id_FK"})
 )
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class AutorLivro {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

@@ -1,17 +1,23 @@
 package edu.ifes.sistema_bibliotecario.dto.livro;
 
 import edu.ifes.sistema_bibliotecario.domain.Livro;
-import edu.ifes.sistema_bibliotecario.domain.especificacao.Especificacao;
 import edu.ifes.sistema_bibliotecario.domain.especificacao.LivroEspecificacoes;
+import org.springframework.data.jpa.domain.Specification;
+
+import static edu.ifes.sistema_bibliotecario.domain.especificacao.LivroEspecificacoes.*;
 
 public record LivroFiltrosDTO(
         String autor,
-        Boolean disponivel
+        Boolean disponivel,
+        Long categoriaId,
+        String titulo
 ) {
-    public Especificacao<Livro> toEspecificacao() {
-        Especificacao<Livro> spec = Especificacao.todos();
-        if (autor != null) spec = spec.and(LivroEspecificacoes.autorContem(autor));
-        if (disponivel != null) spec = spec.and(LivroEspecificacoes.disponivel(disponivel));
-        return spec;
+    public Specification<Livro> toEspecificacao() {
+        return Specification.allOf(
+                autorContem(autor),
+                LivroEspecificacoes.disponivel(disponivel),
+                LivroEspecificacoes.categoriaId(categoriaId),
+                tituloContem(titulo)
+        );
     }
 }

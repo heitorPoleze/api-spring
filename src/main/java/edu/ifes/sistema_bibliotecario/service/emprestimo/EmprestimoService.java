@@ -1,26 +1,26 @@
 package edu.ifes.sistema_bibliotecario.service.emprestimo;
 
+import edu.ifes.sistema_bibliotecario.config.clock.ClockConfig;
 import edu.ifes.sistema_bibliotecario.domain.Emprestimo;
 import edu.ifes.sistema_bibliotecario.domain.Leitor;
 import edu.ifes.sistema_bibliotecario.domain.Livro;
 import edu.ifes.sistema_bibliotecario.dto.emprestimo.EmprestimoFiltrosDTO;
 import edu.ifes.sistema_bibliotecario.dto.emprestimo.EmprestimoMapper;
 import edu.ifes.sistema_bibliotecario.dto.emprestimo.EmprestimoRequestDTO;
-import edu.ifes.sistema_bibliotecario.dto.emprestimo.EmprestimoResponseDTO;
 import edu.ifes.sistema_bibliotecario.exception.NaoEncontradoException;
 import edu.ifes.sistema_bibliotecario.exception.RegraDeNegocioVioladaException;
-import edu.ifes.sistema_bibliotecario.repository.emprestimo.EmprestimoRepository;
+import edu.ifes.sistema_bibliotecario.repository.EmprestimoRepository;
+import edu.ifes.sistema_bibliotecario.service.LeitorService;
 import edu.ifes.sistema_bibliotecario.service.LivroService;
 import edu.ifes.sistema_bibliotecario.service.emprestimo.strategy.RegraEmprestimoResolver;
 import edu.ifes.sistema_bibliotecario.service.emprestimo.strategy.RegraEmprestimoStrategy;
-import edu.ifes.sistema_bibliotecario.service.leitor.LeitorService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-import edu.ifes.sistema_bibliotecario.config.clock.ClockConfig;
 import java.time.LocalDate;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -32,83 +32,68 @@ public class EmprestimoService {
     private final RegraEmprestimoResolver regraEmprestimoResolver;
     private final ClockConfig clockConfig;
 
-    public EmprestimoResponseDTO save(EmprestimoRequestDTO dto){
+    /**
+     * Concorrência (último exemplar): a baixa em quantidadeDisponivel é protegida pelo @Version de Livro.
+     * Se duas transações leem o mesmo livro com 1 exemplar, a segunda a gravar encontra a versão alterada,
+     * recebe OptimisticLockingFailureException (→ 409) e tem o empréstimo desfeito no rollback.
+     */
+    @Transactional
+    public Emprestimo save(EmprestimoRequestDTO dto) {
         Leitor leitor = this.leitorService.findById(dto.leitorId());
         RegraEmprestimoStrategy regra = this.regraEmprestimoResolver.para(leitor.getTipoPessoa());
-
         LocalDate hoje = this.clockConfig.getDataAtual();
-        List<Emprestimo> listaEmprestimosAtrasadosLeitor = emprestimoRepository.findAtrasadosByLeitorId(leitor.getId(), hoje);
-        if(!listaEmprestimosAtrasadosLeitor.isEmpty()){
+
+        if (this.emprestimoRepository.existsByLeitorIdAndDataDevolucaoIsNullAndDataPrevistaDevolucaoBefore(leitor.getId(), hoje)) {
             throw new RegraDeNegocioVioladaException("Leitor não pode ter mais um empréstimo, pois tem livros atrasados.");
         }
-        List<Emprestimo> listaAtivosLeitor = emprestimoRepository.findAtivosByLeitorId(leitor.getId());
-        if(listaAtivosLeitor.size() >= regra.limiteAtivos()){
-            throw new RegraDeNegocioVioladaException("Leitor já ultrapassou o limite de empréstimos ativos (" + regra.limiteAtivos() + ").");
+        if (this.emprestimoRepository.countByLeitorIdAndDataDevolucaoIsNull(leitor.getId()) >= regra.limiteAtivos()) {
+            throw new RegraDeNegocioVioladaException("Leitor já atingiu o limite de empréstimos ativos (" + regra.limiteAtivos() + ").");
         }
 
-        Livro livro = livroService.findById(dto.livroId());
+        Livro livro = this.livroService.findById(dto.livroId());
         if (!livro.isDisponivel()) {
             throw new RegraDeNegocioVioladaException("Livro sem exemplares disponíveis.");
         }
 
-        Emprestimo emprestimo = emprestimoMapper.toDomain(dto);
-        emprestimo.setDataEmprestimo(hoje);
-        emprestimo.setDataPrevistaDevolucao(regra.calcularDataPrevistaDevolucao(hoje));
-
         this.livroService.diminuirQtdDisponivel(livro);
-        Emprestimo emprestimoSalvo = this.emprestimoRepository.save(emprestimo);
 
-        return emprestimoMapper.toResponse(emprestimoSalvo, livro, leitor);
+        return this.emprestimoRepository.save(
+                this.emprestimoMapper.novo(livro, leitor, hoje, regra.calcularDataPrevistaDevolucao(hoje)));
     }
 
-    public List<EmprestimoResponseDTO> findByFiltros(EmprestimoFiltrosDTO filtros){
-        return this.emprestimoRepository.findAll(filtros.toEspecificacao()).stream()
-                .map(emprestimo -> mapLivroELeitorPorEmprestimo(emprestimo, null, null))
-                .toList();
+    @Transactional(readOnly = true)
+    public Page<Emprestimo> findByFiltros(EmprestimoFiltrosDTO filtros, Pageable pageable) {
+        return this.emprestimoRepository.findAll(filtros.toSpecification(), pageable);
     }
 
-    public EmprestimoResponseDTO buscarPorId(long id){
-        Emprestimo emprestimo = this.emprestimoRepository.findById(id)
-                .orElseThrow(()-> new NaoEncontradoException("Empréstimo não encontrado."));
-        return this.mapLivroELeitorPorEmprestimo(emprestimo, null, null);
-    }
-
-    public List<EmprestimoResponseDTO> buscarAtrasados(){
-        LocalDate hoje = this.clockConfig.getDataAtual();
-        List<Emprestimo> atrasados = this.emprestimoRepository.findAtrasadosAPartirDe(hoje);
-        return atrasados.stream()
-                .map(emprestimo -> mapLivroELeitorPorEmprestimo(emprestimo, null, null))
-                .toList();
-    }
-
-    public EmprestimoResponseDTO devolver(long id){
-        LocalDate hoje = this.clockConfig.getDataAtual();
-
-        Emprestimo emprestimo = this.emprestimoRepository.findById(id)
+    @Transactional(readOnly = true)
+    public Emprestimo findById(long id) {
+        return this.emprestimoRepository.findById(id)
                 .orElseThrow(() -> new NaoEncontradoException("Empréstimo não encontrado."));
+    }
 
-        Leitor leitorQueEmprestou = this.leitorService.findById(emprestimo.getLeitorId());
+    @Transactional(readOnly = true)
+    public Page<Emprestimo> findAtrasados(Pageable pageable) {
+        return this.emprestimoRepository.findByDataDevolucaoIsNullAndDataPrevistaDevolucaoBefore(
+                this.clockConfig.getDataAtual(), pageable);
+    }
 
+    @Transactional
+    public Emprestimo devolver(long id) {
+        Emprestimo emprestimo = this.findById(id);
+        if (!emprestimo.isAtivo()) {
+            throw new RegraDeNegocioVioladaException("Empréstimo já foi devolvido.");
+        }
+
+        LocalDate hoje = this.clockConfig.getDataAtual();
+        if (emprestimo.isAtrasado(hoje)) {
+            emprestimo.setMulta(this.regraEmprestimoResolver
+                    .para(emprestimo.getLeitor().getTipoPessoa())
+                    .calcularMulta(emprestimo.getDataPrevistaDevolucao(), hoje));
+        }
         emprestimo.setDataDevolucao(hoje);
 
-        if(emprestimo.isAtrasado(hoje)){
-            BigDecimal valorMulta = this.regraEmprestimoResolver
-                    .para(leitorQueEmprestou.getTipoPessoa())
-                    .calcularMulta(emprestimo.getDataPrevistaDevolucao(), hoje);
-            emprestimo.setMulta(valorMulta);
-        }
-        Livro livro = this.livroService.findById(emprestimo.getLivroId());
-        this.livroService.aumentarQtdDisponivel(livro);
-        return mapLivroELeitorPorEmprestimo(emprestimo, null, leitorQueEmprestou);
-    }
-
-    private EmprestimoResponseDTO mapLivroELeitorPorEmprestimo(Emprestimo emprestimo, Livro livro, Leitor leitor){
-        if(livro == null){
-            livro = this.livroService.findById(emprestimo.getLivroId());
-        }
-        if(leitor == null){
-            leitor = this.leitorService.findById(emprestimo.getLeitorId());
-        }
-        return emprestimoMapper.toResponse(emprestimo, livro, leitor);
+        this.livroService.aumentarQtdDisponivel(emprestimo.getLivro());
+        return emprestimo;
     }
 }

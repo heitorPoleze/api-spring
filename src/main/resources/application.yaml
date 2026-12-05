@@ -14,9 +14,14 @@ spring:
     properties:
       hibernate:
         format_sql: true
+        default_batch_fetch_size: 50
   h2:
     console:
       enabled: true
+  data:
+    web:
+      pageable:
+        max-page-size: 50
 
 logging:
   level:

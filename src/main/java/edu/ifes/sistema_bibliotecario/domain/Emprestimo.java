@@ -14,9 +14,11 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @Entity
 @Table(name = "emprestimos")
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Emprestimo {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -37,7 +39,7 @@ public class Emprestimo {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal multa;
 
-    @Transient
+    @Column(name="data_prevista_devolucao")
     private LocalDate dataPrevistaDevolucao;
 
     public STATUS statusEmprestimo() {
