@@ -1,25 +1,39 @@
 package edu.ifes.sistema_bibliotecario.domain;
 
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.NonNull;
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
-@RequiredArgsConstructor
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Entity
+@Table(name = "leitores")
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Leitor {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
+    private Long id;
 
-    @Setter(AccessLevel.NONE)
-    private long id;
-
-    @NonNull
+    @Column(nullable = false, length = 100)
     private String nome;
 
-    @NonNull
+    @Column(nullable = false, unique = true, length = 100)
     private String email;
 
-    @NonNull
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
     private TipoPessoa tipoPessoa;
+
+    @CreationTimestamp
+    @Column(name = "criado_em", updatable = false)
+    private LocalDateTime criadoEm;
+
+    @Embedded
+    private Endereco endereco;
 }

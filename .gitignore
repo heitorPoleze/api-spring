@@ -31,3 +31,11 @@ build/
 
 ### VS Code ###
 .vscode/
+
+data/
+/.idea
+
+.env
+*.env
+.env*
+.mvn
